@@ -90,10 +90,35 @@
   function isOwner(p) { return isApproved(p) && !!p.is_owner; }
   function isAdmin(p) { return isApproved(p) && !!(p.is_admin || p.is_owner); }
 
+  // 게시판 종류: 이름, 목록 페이지, 누가 쓸 수 있는지
+  var BOARDS = {
+    members:   { name: "회원 게시판", list: "board.html", ownerOnly: false, write: "글쓰기" },
+    resources: { name: "교회 자료실", list: "board.html", ownerOnly: true,  write: "자료 올리기" },
+    news:      { name: "교회 소식",   list: "news.html",  ownerOnly: true,  write: "소식 올리기" }
+  };
+  // 글 속의 http(s) 주소를 누를 수 있는 링크로 (이미 esc() 된 글자에 사용)
+  function linkify(escaped) {
+    return escaped.replace(/https?:\/\/[^\s<]+/g, function (u) {
+      var tail = (/[.,)\]]+$/.exec(u) || [""])[0];
+      u = u.slice(0, u.length - tail.length);
+      return '<a href="' + u + '" target="_blank" rel="noopener nofollow">' + u + "</a>" + tail;
+    });
+  }
+
+  // 상단 메뉴에서 지금 보고 있는 게시판 탭을 표시 (글쓰기·글 보기 페이지는 어느 게시판인지에 따라 다름)
+  function markTab(href) {
+    Array.prototype.forEach.call(document.querySelectorAll(".tabs a"), function (a) {
+      var on = a.getAttribute("href") === href;
+      a.classList.toggle("on", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+
   var NOT_READY = notice("회원 게시판은 준비 중입니다. 조금만 기다려 주세요.");
 
   window.Church.ready.then(function (C) {
     if ($("member-board")) boardPage(C);
+    if ($("news-board")) newsPage(C);
     if ($("post-view")) postPage(C);
     if ($("write-form")) writePage(C);
     if ($("auth-box")) loginPage(C);
@@ -172,6 +197,53 @@
   }
 
   /* =====================================================================
+     교회 소식 (news.html) — 총 관리자가 올림
+     ===================================================================== */
+  function newsPage(C) {
+    var box = $("news-board"), list = $("news-posts"), more = $("more-news");
+    if (!C.configured) { box.innerHTML = NOT_READY; return; }
+    var bar = $("news-bar");
+    if (isOwner(C.profile)) {
+      bar.innerHTML = "<p>교회 소식은 총 관리자만 올릴 수 있습니다.</p>" +
+        '<span class="bar-actions"><a class="btn" href="write.html?board=news">소식 올리기</a></span>';
+      bar.hidden = false;
+    }
+    var offset = 0;
+    function load() {
+      busy(more, true, "불러오는 중");
+      C.sb.from("posts")
+        .select("id, title, body, tag, created_at, post_files(count)")
+        .eq("board", "news")
+        .order("created_at", { ascending: false })
+        .range(offset, offset + PAGE_SIZE - 1)
+        .then(function (r) {
+          busy(more, false);
+          if (r.error) {
+            if (window.console) console.warn("[교회 소식] 목록을 불러오지 못했습니다:", r.error.message);
+            list.innerHTML = '<li class="empty">소식을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</li>';
+            more.hidden = true; return;
+          }
+          var rows = r.data || [];
+          if (offset === 0) list.innerHTML = rows.length ? "" : '<li class="empty">새 소식이 올라오면 이곳에 안내됩니다.</li>';
+          list.insertAdjacentHTML("beforeend", rows.map(function (x) {
+            var n = (x.post_files && x.post_files[0] && x.post_files[0].count) || 0;
+            var excerpt = String(x.body || "").replace(/\s+/g, " ").trim();
+            if (excerpt.length > 110) excerpt = excerpt.slice(0, 110) + "…";
+            return '<li><a class="news-item" href="post.html?id=' + x.id + '">' +
+              '<span class="date">' + fmtDate(x.created_at) + "</span>" +
+              '<span class="news-main"><span class="news-title">' + (x.tag ? '<span class="tag">' + esc(x.tag) + "</span>" : "") + esc(x.title) +
+                (n ? ' <span class="clip">첨부 ' + n + "</span>" : "") + "</span>" +
+                (excerpt ? '<span class="news-excerpt">' + esc(excerpt) + "</span>" : "") + "</span></a></li>";
+          }).join(""));
+          offset += rows.length;
+          more.hidden = rows.length < PAGE_SIZE;
+        });
+    }
+    more.addEventListener("click", load);
+    load();
+  }
+
+  /* =====================================================================
      글 보기 (post.html?id=...)
      ===================================================================== */
   function postPage(C) {
@@ -181,7 +253,7 @@
     if (!id) { box.innerHTML = notice('글을 찾을 수 없습니다. <a href="board.html">게시판으로 돌아가기</a>'); return; }
 
     C.sb.from("posts")
-      .select("id, board, title, body, author_id, author_name, created_at, post_files(id, path, name, size)")
+      .select("*, post_files(id, path, name, size)")
       .eq("id", id)
       .maybeSingle()
       .then(function (r) {
@@ -191,15 +263,18 @@
         var photos = files.filter(function (f) { return PHOTO[extOf(f.name)]; });
         var docs = files.filter(function (f) { return !PHOTO[extOf(f.name)]; });
         var bucket = C.sb.storage.from(BUCKET);
-        var canDelete = !!C.user && (post.board === "resources"
+        var kind = BOARDS[post.board] || BOARDS.members;
+        markTab(kind.list);
+        var canDelete = !!C.user && (kind.ownerOnly
           ? isOwner(C.profile)
           : (post.author_id === C.user.id || isAdmin(C.profile)));
         document.title = post.title + " | 더행복한교회";
 
         box.innerHTML =
-          '<header class="post-head"><p class="post-board">' + (post.board === "resources" ? "교회 자료실" : "회원 게시판") + "</p><h2>" + esc(post.title) + "</h2>" +
+          '<header class="post-head"><p class="post-board"><a href="' + kind.list + '">' + kind.name + "</a>" +
+            (post.tag ? ' <span class="tag">' + esc(post.tag) + "</span>" : "") + "</p><h2>" + esc(post.title) + "</h2>" +
             '<p class="post-meta"><span>' + esc(post.author_name) + "</span><span>" + fmtDate(post.created_at, true) + "</span></p></header>" +
-          (post.body ? '<div class="post-body">' + esc(post.body) + "</div>" : "") +
+          (post.body ? '<div class="post-body">' + linkify(esc(post.body)) + "</div>" : "") +
           (photos.length ? '<div class="post-photos">' + photos.map(function (f) {
             var src = bucket.getPublicUrl(f.path).data.publicUrl;
             return '<a href="' + esc(src) + '" target="_blank" rel="noopener"><img src="' + esc(src) + '" alt="' + esc(f.name) + '" loading="lazy"></a>';
@@ -209,7 +284,7 @@
             return '<li><span class="fn">' + esc(f.name) + '</span><span class="fs">' + fmtSize(f.size) + "</span>" +
               '<a class="btn ghost" href="' + esc(url) + '">내려받기</a></li>';
           }).join("") + "</ul>" : "") +
-          '<div class="post-actions"><a class="btn ghost" href="board.html">목록으로</a>' +
+          '<div class="post-actions"><a class="btn ghost" href="' + kind.list + '">목록으로</a>' +
             (canDelete ? '<button type="button" class="btn danger" id="delete-post">글 삭제</button>' : "") + "</div>" +
           '<p class="form-msg" id="post-msg" role="status"></p>';
 
@@ -223,7 +298,7 @@
             .then(function () { return C.sb.from("posts").delete().eq("id", post.id).select("id"); })
             .then(function (d) {
               if (d.error || !d.data || !d.data.length) throw d.error || new Error("permission denied");
-              location.href = "board.html";
+              location.href = kind.list;
             })
             .catch(function (e) { busy(del, false); $("post-msg").textContent = errText(e); });
         });
@@ -235,18 +310,23 @@
      ===================================================================== */
   function writePage(C) {
     var form = $("write-form"), gate = $("write-gate");
-    var board = new URLSearchParams(location.search).get("board") === "resources" ? "resources" : "members";
-    if (board === "resources") {
+    var asked = new URLSearchParams(location.search).get("board");
+    var board = BOARDS[asked] ? asked : "members", kind = BOARDS[board];
+    markTab(kind.list);
+    if (board !== "members") {
       var h1 = document.querySelector(".page-hero h1"), lead = document.querySelector(".page-hero p");
-      if (h1) h1.textContent = "자료 올리기";
-      if (lead) lead.textContent = "교회 자료실에 올릴 자료입니다. 총 관리자만 올릴 수 있습니다.";
-      document.title = "자료 올리기 | 더행복한교회";
+      if (h1) h1.textContent = kind.write;
+      if (lead) lead.textContent = kind.name + "에 올릴 글입니다. 총 관리자만 올릴 수 있습니다.";
+      document.title = kind.write + " | 더행복한교회";
     }
+    if ($("w-tag-wrap")) $("w-tag-wrap").hidden = board !== "news";
+    var cancel = form.querySelector(".form-actions a");
+    if (cancel) cancel.href = kind.list;
     if (!C.configured) { gate.innerHTML = NOT_READY; return; }
-    if (!C.user) { location.replace("login.html?next=" + encodeURIComponent("write.html" + (board === "resources" ? "?board=resources" : ""))); return; }
+    if (!C.user) { location.replace("login.html?next=" + encodeURIComponent("write.html" + (board !== "members" ? "?board=" + board : ""))); return; }
     var p = C.profile;
-    if (board === "resources" && !isOwner(p)) {
-      gate.innerHTML = notice('교회 자료실은 총 관리자만 올릴 수 있습니다. <a href="write.html">회원 게시판에 글쓰기</a>');
+    if (kind.ownerOnly && !isOwner(p)) {
+      gate.innerHTML = notice(kind.name + '은 총 관리자만 올릴 수 있습니다. <a href="write.html">회원 게시판에 글쓰기</a>');
       return;
     }
     if (!p || p.status !== "approved") {
@@ -293,7 +373,9 @@
       msg.className = "form-msg"; msg.textContent = "글을 올리고 있습니다.";
       var postId = null, uploaded = [];
       try {
-        var ins = await C.sb.from("posts").insert({ title: title, body: body, board: board }).select("id").single();
+        var row = { title: title, body: body, board: board };
+        if (board === "news" && $("w-tag").value) row.tag = $("w-tag").value;
+        var ins = await C.sb.from("posts").insert(row).select("id").single();
         if (ins.error) throw ins.error;
         postId = ins.data.id;
 
