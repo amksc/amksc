@@ -235,7 +235,7 @@ create policy "board_files_delete_owner_or_admin" on storage.objects
   );
 
 -- =====================================================================
--- (업데이트 1·2 내용 포함) 접근 허락 · 게시판 구분 · 총 관리자
+-- (업데이트 1·2·3 내용 포함) 접근 허락 · 게시판 구분 · 총 관리자 · 교회 소식
 -- =====================================================================
 -- ---------------------------------------------------------------------
 -- A. 접근 허락 (실제로 무엇을 할 수 있는지는 각 표의 RLS 정책이 다시 막습니다)
@@ -401,6 +401,48 @@ create policy "board_files_delete_owner_or_admin" on storage.objects
       or (public.is_admin() and not public.is_owner_folder((storage.foldername(name))[1]))
     )
   );
+
+-- ---------------------------------------------------------------------
+-- D. 교회 소식
+--    게시판 종류에 news(교회 소식) 추가. 소식은 총 관리자만 올리고 지울 수 있음.
+--    tag: 소식 구분 (예: 모집, 행사, 안내). 비워 둬도 됨.
+-- ---------------------------------------------------------------------
+alter table public.posts drop constraint if exists posts_board_check;
+alter table public.posts add constraint posts_board_check check (board in ('members', 'resources', 'news'));
+alter table public.posts add column if not exists tag text;
+do $$ begin
+  alter table public.posts add constraint posts_tag_check check (tag is null or char_length(tag) <= 10);
+exception when duplicate_object then null;
+end $$;
+
+-- 글쓰기: 회원 게시판은 승인 회원, 교회 자료실·교회 소식은 총 관리자만
+drop policy if exists "posts_insert_approved" on public.posts;
+create policy "posts_insert_approved" on public.posts
+  for insert to authenticated
+  with check (
+    public.is_approved()
+    and author_id = auth.uid()
+    and (board = 'members' or (board in ('resources', 'news') and public.is_owner()))
+  );
+
+-- 글 삭제: 회원 게시판은 쓴 사람·관리자, 교회 자료실·교회 소식은 총 관리자만
+drop policy if exists "posts_delete_owner_or_admin" on public.posts;
+create policy "posts_delete_owner_or_admin" on public.posts
+  for delete to authenticated
+  using (
+    (board = 'members' and (author_id = auth.uid() or public.is_admin()))
+    or (board in ('resources', 'news') and public.is_owner())
+  );
+
+drop policy if exists "post_files_delete_owner_or_admin" on public.post_files;
+create policy "post_files_delete_owner_or_admin" on public.post_files
+  for delete to authenticated
+  using (exists (
+    select 1 from public.posts p
+     where p.id = post_id
+       and ((p.board = 'members' and (p.author_id = auth.uid() or public.is_admin()))
+            or (p.board in ('resources', 'news') and public.is_owner()))
+  ));
 
 -- =====================================================================
 -- 5. 첫 총 관리자 지정 (홈페이지에서 회원가입을 먼저 한 뒤, 아래 한 줄만 따로 실행)
