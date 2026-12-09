@@ -99,12 +99,12 @@ window.SITE = {
      url 을 비워 두면 유튜브에서 곡 제목으로 검색한 화면으로 연결됩니다.
      정확한 영상을 연결하려면 url 에 유튜브 주소를 붙여 넣으세요.             */
   praise: {
-    date: "2026년 11월 15일 주일",
+    date: "2026년 12월 6일 주일",
     songs: [
-      { title: "(예시) 주님의 사랑이 나를 숨쉬게 해", artist: "", url: "" },
-      { title: "(예시) 은혜", artist: "", url: "" },
-      { title: "(예시) 예수 우리 왕이여", artist: "", url: "" },
-      { title: "(예시) 꽃들도", artist: "", url: "" }
+      { title: "예수 열방의 소망", artist: "", url: "https://youtu.be/WDb7Ehb50oI?si=bCtoOv09ayU-LlQy" },
+      { title: "내 마음을 가득 채운", artist: "", url: "https://youtu.be/4RIlvGviIyw?si=fv7X5CrZDV7Dbx3Q" },
+      { title: "그 맑고 환한 밤중에", artist: "", url: "https://youtu.be/OPMba5MFLQc?si=b1TLfo_Ha0NYFT4y" },
+      { title: "그런 사랑", artist: "", url: "https://youtu.be/rppZjdbjTkE?si=icJ0Kt93b2H8WtR2" }
     ]
   },
 
