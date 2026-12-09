@@ -34,6 +34,17 @@
         <div class="body">
           <div id="write-gate"></div>
           <form class="form" id="write-form" hidden novalidate>
+            <div class="tag-pick" id="w-tag-wrap" hidden>
+              <label for="w-tag">구분</label>
+              <select id="w-tag" name="tag">
+                <option value="">없음</option>
+                <option>안내</option>
+                <option>모집</option>
+                <option>행사</option>
+                <option>공지</option>
+              </select>
+            </div>
+
             <label for="w-title">제목</label>
             <input id="w-title" name="title" type="text" maxlength="120" required autocomplete="off">
 
