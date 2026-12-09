@@ -30,8 +30,10 @@
 
     <section class="page-body">
       <div class="wrap narrow">
-        <div class="body">
-          <ul class="plain rows" id="news-list"></ul>
+        <div class="body" id="news-board">
+          <div class="write-bar" id="news-bar" hidden></div>
+          <ul class="plain news-list" id="news-posts"><li class="empty">소식을 불러오는 중입니다.</li></ul>
+          <p class="more-wrap"><button type="button" class="btn ghost" id="more-news" hidden>더 보기</button></p>
         </div>
       </div>
     </section>
@@ -43,5 +45,6 @@
   <script src="js/main.js"></script>
   <script src="js/config.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/members.js"></script>
 </body>
 </html>
