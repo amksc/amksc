@@ -614,3 +614,8 @@ ul.plain { list-style: none; padding: 0; }
   .zelle-qr .qr-desktop { display: none; }
   .zelle-qr .qr-mobile { display: inline; }
 }
+
+/* 게시판: 교회 자료실 / 회원 게시판 */
+#resource-board { margin-bottom: 16px; }
+.post-board { margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--sky-deep); }
+.tag.owner { background: var(--sky-deep); border-color: var(--sky-deep); color: var(--white); }
