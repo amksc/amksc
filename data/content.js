@@ -156,10 +156,10 @@ window.SITE = {
 
   /* ---------- 9) 연락처 ---------- */
   contacts: [
-    { role: "담임목사", name: "차동신 목사", phone: "", email: "" },
-    { role: "대표목자", name: "", phone: "", email: "" },
-    { role: "찬양팀장", name: "", phone: "", email: "" },
-    { role: "봉사팀장", name: "", phone: "", email: "" }
+    { role: "담임목사", name: "차동신", phone: "979-557-2334", email: "amksc1981@gmail.com" },
+    { role: "대표목자", name: "최연준", phone: "", email: "alex10416@gmail.com" },
+    { role: "예배팀장", name: "한성민", phone: "", email: "" },
+    { role: "봉사팀장", name: "한성준", phone: "", email: "" }
   ],
 
   /* ---------- 8) 인스타그램 ----------
