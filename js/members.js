@@ -60,6 +60,7 @@
   // Supabase 오류 메시지를 한국어로
   function errText(err) {
     var m = String((err && (err.message || err.error_description)) || err || "");
+    if (/[가-힣]/.test(m)) return m;   // 데이터베이스 함수가 보낸 한국어 안내는 그대로
     var map = [
       [/invalid login credentials/i, "이메일 또는 비밀번호가 맞지 않습니다."],
       [/user already registered|already been registered/i, "이미 가입된 이메일입니다. 로그인해 주세요."],
@@ -84,6 +85,11 @@
     else { btn.textContent = btn.dataset.label || btn.textContent; btn.disabled = false; }
   }
 
+  // 권한: 총 관리자(is_owner)는 관리자 권한도 모두 가짐
+  function isApproved(p) { return !!(p && p.status === "approved"); }
+  function isOwner(p) { return isApproved(p) && !!p.is_owner; }
+  function isAdmin(p) { return isApproved(p) && !!(p.is_admin || p.is_owner); }
+
   var NOT_READY = notice("회원 게시판은 준비 중입니다. 조금만 기다려 주세요.");
 
   window.Church.ready.then(function (C) {
@@ -98,15 +104,28 @@
      게시판 목록 (board.html)
      ===================================================================== */
   function boardPage(C) {
-    var bar = $("write-bar"), list = $("post-list"), more = $("more-posts");
-    if (!C.configured) { $("member-board").innerHTML = NOT_READY; return; }
-
+    if (!C.configured) {
+      $("member-board").innerHTML = NOT_READY;
+      if ($("resource-board")) $("resource-board").innerHTML = NOT_READY;
+      return;
+    }
     var p = C.profile;
+
+    // 교회 자료실: 총 관리자에게만 '자료 올리기'
+    var rbar = $("resource-bar");
+    if (rbar && isOwner(p)) {
+      rbar.innerHTML = "<p>교회 자료실은 총 관리자만 올릴 수 있습니다.</p>" +
+        '<span class="bar-actions"><a class="btn" href="write.html?board=resources">자료 올리기</a></span>';
+      rbar.hidden = false;
+    }
+
+    // 회원 게시판: 로그인·승인 상태에 따라
+    var bar = $("write-bar");
     if (!C.user) {
       bar.innerHTML = "<p>로그인하면 글을 쓸 수 있습니다. 처음이시면 회원가입 후 관리자 승인을 받아 주세요.</p>" +
         '<span class="bar-actions"><a class="btn ghost" href="login.html#signup">회원가입</a><a class="btn" href="login.html?next=board.html">로그인</a></span>';
     } else if (p && p.status === "approved") {
-      bar.innerHTML = "<p>" + esc(p.name) + " 님, 나누고 싶은 소식이나 자료를 올려 주세요.</p>" +
+      bar.innerHTML = "<p>" + esc(p.name) + " 님, 나누고 싶은 소식이나 사진을 올려 주세요.</p>" +
         '<span class="bar-actions"><a class="btn" href="write.html">글쓰기</a></span>';
     } else if (p && p.status === "rejected") {
       bar.innerHTML = "<p>글쓰기 권한이 없습니다. 궁금한 점은 교회 담당자에게 문의해 주세요.</p>";
@@ -114,23 +133,35 @@
       bar.innerHTML = "<p>가입 신청이 접수되었습니다. 관리자 승인 후 글을 쓸 수 있습니다.</p>";
     }
 
+    postList(C, "resources", $("resource-list"), $("more-resources"), "아직 올라온 자료가 없습니다.", false);
+    postList(C, "members", $("post-list"), $("more-posts"), "아직 올라온 글이 없습니다.", true);
+  }
+
+  // 게시판 목록 (board: "members" 회원 게시판 / "resources" 교회 자료실)
+  function postList(C, board, list, more, emptyText, showAuthor) {
+    if (!list) return;
     var offset = 0;
     function load() {
       busy(more, true, "불러오는 중");
       C.sb.from("posts")
         .select("id, title, author_name, created_at, post_files(count)")
+        .eq("board", board)
         .order("created_at", { ascending: false })
         .range(offset, offset + PAGE_SIZE - 1)
         .then(function (r) {
           busy(more, false);
-          if (r.error) { list.innerHTML = '<li class="empty">' + esc(errText(r.error)) + "</li>"; more.hidden = true; return; }
+          if (r.error) {
+            if (window.console) console.warn("[게시판] 목록을 불러오지 못했습니다:", r.error.message);
+            list.innerHTML = '<li class="empty">글 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</li>';
+            more.hidden = true; return;
+          }
           var rows = r.data || [];
-          if (offset === 0 && !rows.length) list.innerHTML = '<li class="empty">아직 올라온 글이 없습니다.</li>';
+          if (offset === 0 && !rows.length) list.innerHTML = '<li class="empty">' + emptyText + "</li>";
           list.insertAdjacentHTML("beforeend", rows.map(function (x) {
             var n = (x.post_files && x.post_files[0] && x.post_files[0].count) || 0;
             return '<li><a href="post.html?id=' + x.id + '">' +
               '<span class="pt">' + esc(x.title) + (n ? ' <span class="clip">첨부 ' + n + "</span>" : "") + "</span>" +
-              '<span class="pm">' + esc(x.author_name) + '</span><span class="date">' + fmtDate(x.created_at) + "</span></a></li>";
+              '<span class="pm">' + (showAuthor ? esc(x.author_name) : "") + '</span><span class="date">' + fmtDate(x.created_at) + "</span></a></li>";
           }).join(""));
           offset += rows.length;
           more.hidden = rows.length < PAGE_SIZE;
@@ -150,7 +181,7 @@
     if (!id) { box.innerHTML = notice('글을 찾을 수 없습니다. <a href="board.html">게시판으로 돌아가기</a>'); return; }
 
     C.sb.from("posts")
-      .select("id, title, body, author_id, author_name, created_at, post_files(id, path, name, size)")
+      .select("id, board, title, body, author_id, author_name, created_at, post_files(id, path, name, size)")
       .eq("id", id)
       .maybeSingle()
       .then(function (r) {
@@ -160,11 +191,13 @@
         var photos = files.filter(function (f) { return PHOTO[extOf(f.name)]; });
         var docs = files.filter(function (f) { return !PHOTO[extOf(f.name)]; });
         var bucket = C.sb.storage.from(BUCKET);
-        var canDelete = C.user && (post.author_id === C.user.id || (C.profile && C.profile.is_admin));
+        var canDelete = !!C.user && (post.board === "resources"
+          ? isOwner(C.profile)
+          : (post.author_id === C.user.id || isAdmin(C.profile)));
         document.title = post.title + " | 더행복한교회";
 
         box.innerHTML =
-          '<header class="post-head"><h2>' + esc(post.title) + "</h2>" +
+          '<header class="post-head"><p class="post-board">' + (post.board === "resources" ? "교회 자료실" : "회원 게시판") + "</p><h2>" + esc(post.title) + "</h2>" +
             '<p class="post-meta"><span>' + esc(post.author_name) + "</span><span>" + fmtDate(post.created_at, true) + "</span></p></header>" +
           (post.body ? '<div class="post-body">' + esc(post.body) + "</div>" : "") +
           (photos.length ? '<div class="post-photos">' + photos.map(function (f) {
@@ -202,9 +235,20 @@
      ===================================================================== */
   function writePage(C) {
     var form = $("write-form"), gate = $("write-gate");
+    var board = new URLSearchParams(location.search).get("board") === "resources" ? "resources" : "members";
+    if (board === "resources") {
+      var h1 = document.querySelector(".page-hero h1"), lead = document.querySelector(".page-hero p");
+      if (h1) h1.textContent = "자료 올리기";
+      if (lead) lead.textContent = "교회 자료실에 올릴 자료입니다. 총 관리자만 올릴 수 있습니다.";
+      document.title = "자료 올리기 | 더행복한교회";
+    }
     if (!C.configured) { gate.innerHTML = NOT_READY; return; }
-    if (!C.user) { location.replace("login.html?next=write.html"); return; }
+    if (!C.user) { location.replace("login.html?next=" + encodeURIComponent("write.html" + (board === "resources" ? "?board=resources" : ""))); return; }
     var p = C.profile;
+    if (board === "resources" && !isOwner(p)) {
+      gate.innerHTML = notice('교회 자료실은 총 관리자만 올릴 수 있습니다. <a href="write.html">회원 게시판에 글쓰기</a>');
+      return;
+    }
     if (!p || p.status !== "approved") {
       gate.innerHTML = notice(p && p.status === "rejected"
         ? "글쓰기 권한이 없습니다. 궁금한 점은 교회 담당자에게 문의해 주세요."
@@ -249,7 +293,7 @@
       msg.className = "form-msg"; msg.textContent = "글을 올리고 있습니다.";
       var postId = null, uploaded = [];
       try {
-        var ins = await C.sb.from("posts").insert({ title: title, body: body }).select("id").single();
+        var ins = await C.sb.from("posts").insert({ title: title, body: body, board: board }).select("id").single();
         if (ins.error) throw ins.error;
         postId = ins.data.id;
 
@@ -390,13 +434,14 @@
   }
 
   /* =====================================================================
-     회원 관리 (admin.html) — 관리자만
+     회원 관리 (admin.html) — 관리자·총 관리자만
      ===================================================================== */
   function adminPage(C) {
     var box = $("admin-box");
     if (!C.configured) { box.innerHTML = NOT_READY; return; }
     if (!C.user) { location.replace("login.html?next=admin.html"); return; }
-    if (!C.profile || !C.profile.is_admin) { box.innerHTML = notice("관리자만 볼 수 있는 페이지입니다."); return; }
+    if (!isAdmin(C.profile)) { box.innerHTML = notice("관리자만 볼 수 있는 페이지입니다."); return; }
+    var meOwner = isOwner(C.profile);
 
     var filter = "pending", members = [];
     var LABEL = { pending: "승인 대기", approved: "승인됨", rejected: "거절됨" };
@@ -411,12 +456,19 @@
         }).join("") + "</div>" +
         '<p class="form-msg" id="admin-msg" role="status"></p>' +
         (shown.length ? '<ul class="plain members">' + shown.map(function (m) {
-          var self = m.id === C.user.id;
-          var actions = self ? '<span class="soon">본인</span>' :
-            m.status === "pending" ? btn(m, "approve", "승인", "") + btn(m, "reject", "거절", "ghost") :
-            m.status === "approved" ? btn(m, m.is_admin ? "unadmin" : "admin", m.is_admin ? "관리자 해제" : "관리자로 지정", "ghost") + btn(m, "revoke", "승인 취소", "ghost") :
-            btn(m, "approve", "승인", "ghost");
-          return '<li><div><div class="mn">' + esc(m.name) + (m.is_admin ? ' <span class="tag">관리자</span>' : "") + "</div>" +
+          var self = m.id === C.user.id, owner = !!m.is_owner, admin = !!(m.is_admin || m.is_owner);
+          var actions;
+          if (self) actions = '<span class="soon">본인</span>';
+          else if (owner && !meOwner) actions = '<span class="soon">총 관리자만 변경할 수 있습니다</span>';
+          else if (m.status === "pending") actions = btn(m, "approve", "승인", "") + btn(m, "reject", "거절", "ghost");
+          else if (m.status === "approved") actions =
+            (owner ? btn(m, "unowner", "총 관리자 해제", "ghost")
+                   : (meOwner && admin ? btn(m, "owner", "총 관리자로 지정", "ghost") : "") +
+                     btn(m, admin ? "unadmin" : "admin", admin ? "관리자 해제" : "관리자로 지정", "ghost")) +
+            btn(m, "revoke", "승인 취소", "ghost");
+          else actions = btn(m, "approve", "승인", "ghost");
+          var tag = owner ? ' <span class="tag owner">총 관리자</span>' : (admin ? ' <span class="tag">관리자</span>' : "");
+          return '<li><div><div class="mn">' + esc(m.name) + tag + "</div>" +
             '<div class="me">' + esc(m.email) + " · 가입 " + fmtDate(m.created_at) + "</div></div>" +
             '<div class="ma">' + actions + "</div></li>";
         }).join("") + "</ul>" : '<p class="empty">' + LABEL[filter] + " 회원이 없습니다.</p>");
@@ -438,6 +490,11 @@
       if (a === "revoke") call = C.sb.rpc("set_member_status", { member: id, new_status: "pending" });
       if (a === "admin") call = C.sb.rpc("set_member_admin", { member: id, make_admin: true });
       if (a === "unadmin") call = C.sb.rpc("set_member_admin", { member: id, make_admin: false });
+      if (a === "owner") {
+        if (!window.confirm("총 관리자는 교회 자료실에 글을 올리고, 관리자와 다른 총 관리자를 지정·해제할 수 있습니다. 지정할까요?")) return;
+        call = C.sb.rpc("set_member_owner", { member: id, make_owner: true });
+      }
+      if (a === "unowner") call = C.sb.rpc("set_member_owner", { member: id, make_owner: false });
       busy(b, true, "처리 중");
       call.then(function (r) {
         if (r.error) throw r.error;
@@ -448,7 +505,7 @@
       });
     }
     function load() {
-      return C.sb.from("profiles").select("id, name, email, status, is_admin, created_at")
+      return C.sb.from("profiles").select("*")
         .order("created_at", { ascending: false })
         .then(function (r) {
           if (r.error) { box.innerHTML = notice(esc(errText(r.error)), "error"); return; }
