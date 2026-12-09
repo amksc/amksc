@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>교회 소개 | 더행복한교회</title>
+  <meta name="description" content="더행복한교회 담임목사 인사말과 교회 비전을 소개합니다.">
+  <meta property="og:title" content="교회 소개 | 더행복한교회">
+  <meta property="og:description" content="더행복한교회 담임목사 인사말과 교회 비전을 소개합니다.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231C5D94'/%3E%3Cpath d='M28 12h8v12h12v8H36v20h-8V32H16v-8h12z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body data-page="about">
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <!-- 상단 메뉴와 맨 아래 정보는 js/main.js 가 모든 페이지에 똑같이 채워 넣습니다. -->
+  <header class="top" id="site-header"></header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <h1>교회 소개</h1>
+        <p>더행복한교회를 소개합니다.</p>
+      </div>
+      <svg class="hills" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C240 16 480 10 720 30s480 30 720-2V80H0Z" fill="#D3EAFA"/><path d="M0 68C260 46 520 42 760 58s460 16 680-8V80H0Z" fill="#fff"/></svg>
+    </section>
+
+    <section class="page-body">
+      <div class="wrap narrow">
+        <div class="body about">
+          <section class="pastor-profile" aria-labelledby="pastor-name">
+            <figure class="pastor-figure" id="pastor-figure"><img id="pastor-photo" alt="" width="200" height="271"></figure>
+            <div class="pastor-info">
+              <h2 class="pastor-name" id="pastor-name"></h2>
+              <p class="pastor-role" id="pastor-role"></p>
+              <dl class="career" id="pastor-career"></dl>
+            </div>
+          </section>
+
+          <section class="greeting-sec" aria-labelledby="greeting-h">
+            <h2 class="about-h" id="greeting-h">인사말</h2>
+            <div class="greeting" id="greeting"></div>
+          </section>
+
+          <section class="vision-sec" aria-labelledby="vision-h">
+            <h2 class="about-h" id="vision-h">교회 비전</h2>
+            <p class="vision-lead">사랑과 섬김으로 영혼 구원하여 제자 삼는 교회</p>
+            <div class="vision" id="vision"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" id="site-footer"></footer>
+
+  <script src="data/content.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
