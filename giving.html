@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>헌금/후원 | 더행복한교회</title>
+  <meta name="description" content="더행복한교회 헌금(Zelle)과 후원 문의 안내입니다.">
+  <meta property="og:title" content="헌금/후원 | 더행복한교회">
+  <meta property="og:description" content="더행복한교회 헌금(Zelle)과 후원 문의 안내입니다.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231C5D94'/%3E%3Cpath d='M28 12h8v12h12v8H36v20h-8V32H16v-8h12z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body data-page="giving">
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <!-- 상단 메뉴와 맨 아래 정보는 js/main.js 가 모든 페이지에 똑같이 채워 넣습니다. -->
+  <header class="top" id="site-header"></header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <h1>헌금/후원</h1>
+        <p>드려진 헌금은 예배와 섬김에 사용됩니다.</p>
+      </div>
+      <svg class="hills" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C240 16 480 10 720 30s480 30 720-2V80H0Z" fill="#D3EAFA"/><path d="M0 68C260 46 520 42 760 58s460 16 680-8V80H0Z" fill="#fff"/></svg>
+    </section>
+
+    <section class="page-body">
+      <div class="wrap narrow">
+        <div class="body giving">
+          <div>
+            <h3>헌금</h3>
+            <p>Zelle로 아래 계정에 보내 주세요.</p>
+            <p class="account">
+              <span class="label">Zelle</span>
+              <strong data-zelle></strong>
+              <button class="btn ghost" type="button" data-copy-zelle>계정 복사</button>
+            </p>
+            <p class="zelle-name" data-zelle-name hidden></p>
+            <figure class="zelle-qr" data-zelle-qr hidden>
+              <img alt="Zelle 헌금 QR 코드" width="180" height="180" loading="lazy">
+              <figcaption>
+                <span class="qr-desktop">은행 앱의 Zelle에서 QR 코드를 스캔하면 바로 보낼 수 있습니다.</span>
+                <span class="qr-mobile">휴대폰으로 보고 계시면 위의 <b>계정 복사</b>를 눌러 은행 앱의 Zelle에 붙여 넣으세요.</span>
+              </figcaption>
+            </figure>
+          </div>
+          <div>
+            <h3>후원</h3>
+            <p>후원을 원하시는 분은 아래 이메일로 문의해 주세요.</p>
+            <p class="account">
+              <span class="label">문의</span>
+              <strong data-support-email></strong>
+              <a class="btn ghost" data-support-mail href="#">메일 쓰기</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" id="site-footer"></footer>
+
+  <script src="data/content.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
