@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>게시판 | 더행복한교회</title>
+  <meta name="description" content="교회 자료실과 회원 게시판입니다. 신입생 정착 자료집 등 생활에 도움이 되는 자료를 나눕니다.">
+  <meta property="og:title" content="게시판 | 더행복한교회">
+  <meta property="og:description" content="교회 자료실과 회원 게시판입니다. 신입생 정착 자료집 등 생활에 도움이 되는 자료를 나눕니다.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231C5D94'/%3E%3Cpath d='M28 12h8v12h12v8H36v20h-8V32H16v-8h12z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100..900&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body data-page="board">
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <!-- 상단 메뉴와 맨 아래 정보는 js/main.js 가 모든 페이지에 똑같이 채워 넣습니다. -->
+  <header class="top" id="site-header"></header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <h1>게시판</h1>
+        <p>교회 자료와 회원들이 나누는 글을 볼 수 있습니다.</p>
+      </div>
+      <svg class="hills" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C240 16 480 10 720 30s480 30 720-2V80H0Z" fill="#D3EAFA"/><path d="M0 68C260 46 520 42 760 58s460 16 680-8V80H0Z" fill="#fff"/></svg>
+    </section>
+
+    <section class="page-body">
+      <div class="wrap narrow">
+        <div class="body">
+          <h3 class="sub">교회 자료실</h3>
+          <ul class="plain rows" id="board-list"></ul>
+
+          <h3 class="sub">회원 게시판</h3>
+          <div id="member-board">
+            <div class="write-bar" id="write-bar"></div>
+            <ul class="plain posts" id="post-list"></ul>
+            <p class="more-wrap"><button type="button" class="btn ghost" id="more-posts" hidden>더 보기</button></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" id="site-footer"></footer>
+
+  <script src="data/content.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/members.js"></script>
+</body>
+</html>
