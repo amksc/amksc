@@ -619,3 +619,27 @@ ul.plain { list-style: none; padding: 0; }
 #resource-board { margin-bottom: 16px; }
 .post-board { margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--sky-deep); }
 .tag.owner { background: var(--sky-deep); border-color: var(--sky-deep); color: var(--white); }
+
+/* =========================================================
+   교회 소식 (news.html)
+   ========================================================= */
+.news-list { border-top: 1px solid var(--line); }
+.news-list > li { border-bottom: 1px solid var(--line); }
+.news-list .empty { padding: 26px 0; }
+.news-item { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 6px 28px; padding: 24px 0; color: var(--ink); text-decoration: none; }
+.news-item .date { padding-top: 3px; }
+.news-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.news-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.45; }
+.news-item:hover .news-title { color: var(--sky-deep); }
+.news-excerpt { color: var(--ink-soft); font-size: 15.5px; line-height: 1.7; }
+.post-board a { color: inherit; text-decoration: none; }
+.post-board a:hover { text-decoration: underline; }
+.post-board .tag { margin-left: 6px; vertical-align: 1px; }
+.post-body a { word-break: break-all; }
+.tag-pick { display: flex; flex-direction: column; margin-bottom: 4px; }
+.tag-pick select { width: 200px; padding: 12px 14px; border: 1px solid #C9DCEB; border-radius: 12px; background: var(--white); font: inherit; font-size: 16px; color: var(--ink); }
+.tag-pick + label { margin-top: 20px; }
+@media (max-width: 640px) {
+  .news-item { grid-template-columns: 1fr; gap: 4px; padding: 20px 0; }
+}
+.form .tag-pick[hidden] + label { margin-top: 0; }
