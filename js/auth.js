@@ -33,7 +33,7 @@
     }
     var p = Church.profile || {};
     box.innerHTML =
-      (p.is_admin ? '<a class="acct-link" href="admin.html">회원 관리</a>' : "") +
+      (p.is_admin || p.is_owner ? '<a class="acct-link" href="admin.html">회원 관리</a>' : "") +
       '<span class="acct-name">' + esc(p.name || "회원") + " 님</span>" +
       '<button type="button" class="acct-link" id="logout">로그아웃</button>';
     document.getElementById("logout").addEventListener("click", function () {
@@ -44,7 +44,7 @@
   Church.loadProfile = function () {
     if (!Church.user) { Church.profile = null; return Promise.resolve(null); }
     return Church.sb.from("profiles")
-      .select("id, name, email, status, is_admin, created_at")
+      .select("*")
       .eq("id", Church.user.id)
       .maybeSingle()
       .then(function (r) { Church.profile = r.data || null; return Church.profile; });
