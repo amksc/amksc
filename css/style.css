@@ -643,3 +643,18 @@ ul.plain { list-style: none; padding: 0; }
   .news-item { grid-template-columns: 1fr; gap: 4px; padding: 20px 0; }
 }
 .form .tag-pick[hidden] + label { margin-top: 0; }
+
+/* 헌금/후원: 감사 인사 */
+.giving-thanks { max-width: 620px; margin: 64px auto 0; text-align: center; }
+.giving-thanks:empty { display: none; }
+.giving-thanks::before {
+  content: ""; display: block; width: 36px; height: 2px; margin: 0 auto 28px; border-radius: 2px; background: var(--sky);
+}
+.giving-thanks p { font-size: 17px; line-height: 1.95; color: #24405A; letter-spacing: -0.01em; }
+.giving-thanks p + p { margin-top: .5em; }
+.giving-thanks .thanks-sign { margin-top: 22px; font-size: 15px; font-weight: 600; color: var(--sky-deep); letter-spacing: 0; }
+@media (max-width: 640px) {
+  .giving-thanks { margin-top: 48px; text-align: left; }
+  .giving-thanks::before { margin-left: 0; }
+  .giving-thanks p { font-size: 16px; }
+}
