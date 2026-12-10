@@ -202,6 +202,13 @@
             : '<span class="soon">준비 중</span>') + "</li>";
   }).join("") : '<li class="empty">자료가 올라오면 이곳에서 내려받을 수 있습니다.</li>');
 
+  /* ---------- 헌금/후원 감사 인사 ---------- */
+  var thanks = S.givingThanks || {};
+  setHTML("giving-thanks", (thanks.lines || []).length
+    ? (thanks.lines || []).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") +
+      (thanks.sign ? '<p class="thanks-sign">' + esc(thanks.sign) + "</p>" : "")
+    : "");
+
   /* ---------- 연락처 ---------- */
   setHTML("contacts", (S.contacts || []).map(function (c) {
     var ways = [];
