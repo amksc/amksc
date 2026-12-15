@@ -170,8 +170,8 @@ window.SITE = {
   contacts: [
     { role: "담임목사", name: "차동신", phone: "979-557-2334", email: "amksc1981@gmail.com" },
     { role: "대표목자", name: "최연준", phone: "", email: "alex10416@gmail.com" },
-    { role: "예배팀장", name: "한성민", phone: "", email: "" },
-    { role: "봉사팀장", name: "한성준", phone: "", email: "" }
+    { role: "예배팀장", name: "한성민", phone: "", email: "simonsbed98@gmail.com" },
+    { role: "봉사팀장", name: "한성준", phone: "", email: "jrb187fhl@gmail.com" }
   ],
 
   /* ---------- 8) 인스타그램 ----------
