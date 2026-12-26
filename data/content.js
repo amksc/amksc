@@ -99,12 +99,12 @@ window.SITE = {
      url 을 비워 두면 유튜브에서 곡 제목으로 검색한 화면으로 연결됩니다.
      정확한 영상을 연결하려면 url 에 유튜브 주소를 붙여 넣으세요.             */
   praise: {
-    date: "2026년 12월 20일 주일",
+    date: "2026년 12월 27일 주일",
     songs: [
-      { title: "참 반가운 성도여", artist: "", url: "https://youtu.be/rjiBapssP2A?si=yspVSeqmJvX5YgAu" },
-      { title: "천사 찬송하기를", artist: "", url: "https://youtu.be/rjiBapssP2A?si=yspVSeqmJvX5YgAu" },
-      { title: "저 들 밖에 한밤중에", artist: "", url: "https://youtu.be/LRE4RiEQBkQ?si=G-74RJPyQQPOUIrk" },
-      { title: "Born Again", artist: "", url: "https://youtu.be/roh3jsvkTZ0?si=cGaiAR0GxqYrimuD" }
+      { title: "주를 찾는 모든 자들이", artist: "", url: "https://youtu.be/Fi2waeWY18g?si=RdSvUjVyvnN5rn0g" },
+      { title: "나로부터 시작되리", artist: "", url: "https://youtu.be/sqWCbWqEEGQ?si=C__L4mS3w7n3eBag" },
+      { title: "사랑한다 말하시네", artist: "", url: "https://youtu.be/A_SEQKpeHVw?si=Kyrul8A7v04VrVa4" },
+      { title: "은혜", artist: "", url: "https://youtu.be/pZuW2CV0mXY?si=2oj34O2g6apKQdiG" }
     ]
   },
 
